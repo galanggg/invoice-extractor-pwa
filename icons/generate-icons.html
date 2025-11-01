@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .icon-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .instructions {
+      background: #f3f4f6;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Invoice Parser - Icon Generator</h1>
+
+  <div class="instructions">
+    <h3>Instructions:</h3>
+    <ol>
+      <li>Click "Generate All Icons" below</li>
+      <li>Right-click each icon and select "Save image as..."</li>
+      <li>Save with the filename shown below each icon</li>
+      <li>All icons must be saved in the <code>/icons/</code> folder</li>
+    </ol>
+  </div>
+
+  <button onclick="generateAllIcons()">Generate All Icons</button>
+
+  <div id="iconContainer" class="icon-preview"></div>
+
+  <script>
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+
+    function generateIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Background gradient (blue)
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#2563eb');
+      gradient.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Draw invoice icon
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = size / 40;
+
+      // Document shape
+      const padding = size * 0.2;
+      const docWidth = size - (padding * 2);
+      const docHeight = size - (padding * 2);
+
+      // Draw document rectangle
+      ctx.beginPath();
+      ctx.roundRect(padding, padding, docWidth, docHeight, size * 0.05);
+      ctx.stroke();
+
+      // Draw lines (invoice lines)
+      const lineSpacing = docHeight / 6;
+      ctx.lineWidth = size / 60;
+
+      for (let i = 1; i <= 3; i++) {
+        const y = padding + (lineSpacing * i);
+        const lineWidth = docWidth * (i === 1 ? 0.6 : 0.7);
+        ctx.beginPath();
+        ctx.moveTo(padding + docWidth * 0.15, y);
+        ctx.lineTo(padding + docWidth * 0.15 + lineWidth, y);
+        ctx.stroke();
+      }
+
+      return canvas;
+    }
+
+    function generateAllIcons() {
+      const container = document.getElementById('iconContainer');
+      container.innerHTML = '';
+
+      sizes.forEach(size => {
+        const canvas = generateIcon(size);
+
+        const item = document.createElement('div');
+        item.className = 'icon-item';
+
+        const label = document.createElement('div');
+        label.textContent = `${size}x${size}`;
+        label.style.fontWeight = 'bold';
+
+        const filename = document.createElement('div');
+        filename.textContent = `icon-${size}x${size}.png`;
+        filename.style.fontSize = '12px';
+        filename.style.color = '#666';
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.textContent = 'Download';
+        downloadBtn.onclick = () => downloadIcon(canvas, size);
+
+        item.appendChild(canvas);
+        item.appendChild(label);
+        item.appendChild(filename);
+        item.appendChild(downloadBtn);
+
+        container.appendChild(item);
+      });
+    }
+
+    function downloadIcon(canvas, size) {
+      const link = document.createElement('a');
+      link.download = `icon-${size}x${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Auto-generate on load
+    window.onload = () => {
+      generateAllIcons();
+    };
+  </script>
+</body>
+</html>
